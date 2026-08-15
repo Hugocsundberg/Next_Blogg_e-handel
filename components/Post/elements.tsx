@@ -9,7 +9,7 @@ export const Header = styled.h2`
   }
 `;
 
-export const Date = styled.p`
+export const DateText = styled.p`
   font-size: 0.9rem;
   color: ${darkGray};
   @media (max-width: 450px) {
@@ -17,9 +17,9 @@ export const Date = styled.p`
   }
 `;
 
-export const CardBackground = styled.div<{ aspectRatio: number }>`
+export const CardBackground = styled.div<{ $aspectRatio: number }>`
   background: white;
-  aspect-ratio: ${(props) => props.aspectRatio};
+  aspect-ratio: ${(props) => props.$aspectRatio};
   width: 100%;
   margin-bottom: ${margin}rem;
   cursor: pointer;
@@ -37,7 +37,7 @@ export const HorisontalFlexDiv = styled.div`
 
 export const Excerpt = styled.p`
   padding: ${margin}rem;
-  font-family: "Trirong", serif;
+  font-family: var(--font-trirong), serif;
   margin: 0;
   text-align: center;
   color: ${darkGray};

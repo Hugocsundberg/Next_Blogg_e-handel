@@ -1,4 +1,3 @@
-import React from "react";
 import { Background, Button } from "./GlobalElements/ActionButtonElements";
 
 const ActionButton = ({
@@ -7,21 +6,19 @@ const ActionButton = ({
   disabled = false,
 }: {
   text: string;
-  onClick: any;
+  onClick: () => void;
   disabled?: boolean;
 }) => {
   return (
-    <>
-      <Background className="bottomOverlay" onClick={onClick}>
-        <Button
-          disabled={disabled}
-          color="white"
-          bgcolor={disabled ? "lightgray" : "black"}
-        >
-          {text}
-        </Button>
-      </Background>
-    </>
+    <Background className="bottomOverlay" onClick={onClick}>
+      <Button
+        disabled={disabled}
+        $color="white"
+        $bgcolor={disabled ? "lightgray" : "black"}
+      >
+        {text}
+      </Button>
+    </Background>
   );
 };
 

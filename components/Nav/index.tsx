@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import {
   BlurDiv,
@@ -16,18 +16,10 @@ import { getOptions } from "./config";
 import { rem } from "../../styles/globalStyleVariables";
 import { Spiral as Hamburger } from "hamburger-react";
 import Link from "next/link";
-import { AboutMe, Product as ProductType, NavOption } from "../../generalTypes";
+import { AboutMe, NavOption } from "../../generalTypes";
 import { getOptionsHeight } from "./functions";
 import { useRouter } from "next/router";
-import { CartIcon } from "./cartIcon";
-import {
-  getFromStorage,
-  isReserved,
-  removeProductFromStorage,
-} from "../../functions";
 import { desktopSize } from "../../styles/globalStyleVariables";
-
-const CartIconRef = forwardRef(CartIcon);
 
 const Nav = ({
   aboutMe,
@@ -36,114 +28,75 @@ const Nav = ({
   aboutMe?: AboutMe;
   spacer?: boolean;
 }) => {
-  const [currentPath, setcurrentPath] = useState("");
   const [componentLoaded, setcomponentLoaded] = useState(false);
   const [isDesktop, setisDesktop] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [cartItems, setcartItems] = useState<string | number>("-");
   const router = useRouter();
   const _route = router.route.replace("/", "");
-  const isAboutMe: boolean =
+  const isAboutMe =
     (aboutMe?.slug && router.asPath === `/${aboutMe.slug.current}`) ?? false;
-
-  const updateCartItems = () => {
-    const cart: Array<Object> | null | undefined = getFromStorage("cart");
-    if (Array.isArray(cart)) {
-      setcartItems((cart as Array<ProductType>).length);
-    }
-  };
+  const options = getOptions(aboutMe, _route, isAboutMe);
 
   const keyDownHandler = (e: KeyboardEvent) => {
-    if (e.key == "Escape") setIsExpanded(false);
+    if (e.key === "Escape") setIsExpanded(false);
   };
 
   useEffect(() => {
-    isExpanded
-      ? window.addEventListener("keydown", keyDownHandler)
-      : window.removeEventListener("keydown", keyDownHandler);
+    if (isExpanded) window.addEventListener("keydown", keyDownHandler);
+    else window.removeEventListener("keydown", keyDownHandler);
     return () => {
       window.removeEventListener("keydown", keyDownHandler);
     };
   }, [isExpanded]);
 
-  const resizeHandlerIsDesktop = (): void => {
-    if (window.innerWidth > desktopSize) setisDesktop(true);
-    else setisDesktop(false);
-  };
-
   useEffect(() => {
-    if (process.browser) {
-      //Set path
-      let path = window.location.origin;
-      setcurrentPath(path);
-
-      //Update Cart
-      updateCartItems();
-      window.addEventListener("updatecart", updateCartItems);
-
-      //Check if desktop
-      resizeHandlerIsDesktop();
-      window.addEventListener("resize", resizeHandlerIsDesktop);
-
-      // Remove item from cart if not resrved anymore
-      const interval = setInterval(() => {
-        const cart = getFromStorage("cart");
-        cart.forEach((cartItem) => {
-          if (!isReserved((cartItem as ProductType).lastReservedAt)) {
-            removeProductFromStorage("cart", cartItem as ProductType);
-          }
-        });
-      }, 3 * 1000);
-
-      return () => {
-        window.removeEventListener("updatecart", updateCartItems);
-        window.removeEventListener("resize", resizeHandlerIsDesktop);
-        clearInterval(interval);
-      };
-    }
+    const resizeHandlerIsDesktop = () => {
+      setisDesktop(window.innerWidth > desktopSize);
+    };
+    resizeHandlerIsDesktop();
+    window.addEventListener("resize", resizeHandlerIsDesktop);
+    return () => {
+      window.removeEventListener("resize", resizeHandlerIsDesktop);
+    };
   }, []);
 
   return (
     <>
       <UnExpandArea
-        isExpanded={isExpanded}
+        $isExpanded={isExpanded}
         onClick={() => {
           setIsExpanded(false);
         }}
-      ></UnExpandArea>
-      {spacer ? <Spacer /> : ""}
+      />
+      {spacer ? <Spacer /> : null}
       <BlurDiv
         suppressHydrationWarning
         onLoad={() => {
           setcomponentLoaded(true);
         }}
-        componentIsLoaded={componentLoaded}
-        isExpanded={isExpanded}
-        optionsHeight={isDesktop ? 0 : getOptionsHeight(aboutMe)}
+        $componentIsLoaded={componentLoaded}
+        $isExpanded={isExpanded}
+        $optionsHeight={isDesktop ? 0 : getOptionsHeight(options.length)}
       >
         {isDesktop
-          ? ""
-          : getOptions(aboutMe, _route, isAboutMe).map(
-              (option: NavOption, key: any) => (
-                <a key={key} href={`${currentPath}${option.link}`}>
-                  <OptionDiv isActive={option.isActive}>
-                    <ImageDiv>
-                      <Image
-                        src={option.image}
-                        alt={option.text}
-                        layout="fill"
-                        objectFit="contain"
-                      />
-                    </ImageDiv>
-                    <OptionText>{option.text}</OptionText>
-                  </OptionDiv>
-                </a>
-              )
-            )}
+          ? null
+          : options.map((option: NavOption) => (
+              <Link key={option.link} href={option.link}>
+                <OptionDiv $isActive={option.isActive}>
+                  <ImageDiv>
+                    <Image
+                      src={option.image}
+                      alt={option.text}
+                      fill
+                      style={{ objectFit: "contain" }}
+                    />
+                  </ImageDiv>
+                  <OptionText>{option.text}</OptionText>
+                </OptionDiv>
+              </Link>
+            ))}
         <BottomContainer className="topOverlay">
-          {isDesktop ? (
-            ""
-          ) : (
+          {isDesktop ? null : (
             <HamburgerContainer>
               <Hamburger
                 size={rem * 1.8}
@@ -160,36 +113,22 @@ const Nav = ({
           </Link>
           <RightSideContainer>
             {isDesktop
-              ? getOptions(aboutMe, _route, isAboutMe).map(
-                  (option: NavOption, key: any) => (
-                    <Link key={key} href={`${currentPath}${option.link}`}>
-                      <a>
-                        <OptionDiv noBorder={true} isActive={option.isActive}>
-                          {option.text === "Kundvagn" ? (
-                            <CartIconRef cartItems={cartItems} />
-                          ) : (
-                            <ImageDiv>
-                              <Image
-                                src={option.image}
-                                alt={option.text}
-                                layout="fill"
-                                objectFit="contain"
-                              />
-                            </ImageDiv>
-                          )}
-                          <OptionText>{option.text}</OptionText>
-                        </OptionDiv>
-                      </a>
-                    </Link>
-                  )
-                )
-              : ""
-                // <Link href="/kundvagn">
-                //   <a>
-                //     <CartIconRef cartItems={cartItems} />
-                //   </a>
-                // </Link>
-            }
+              ? options.map((option: NavOption) => (
+                  <Link key={option.link} href={option.link}>
+                    <OptionDiv $noBorder={true} $isActive={option.isActive}>
+                      <ImageDiv>
+                        <Image
+                          src={option.image}
+                          alt={option.text}
+                          fill
+                          style={{ objectFit: "contain" }}
+                        />
+                      </ImageDiv>
+                      <OptionText>{option.text}</OptionText>
+                    </OptionDiv>
+                  </Link>
+                ))
+              : null}
           </RightSideContainer>
         </BottomContainer>
       </BlurDiv>

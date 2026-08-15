@@ -1,37 +1,41 @@
 {
-  "name": "next",
+  "name": "marinas-atelje",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "studio"
+  ],
   "scripts": {
     "dev": "next dev",
+    "dev:studio": "npm run dev --workspace=studio",
     "build": "next build",
-    "start": "next start"
+    "build:studio": "npm run build --workspace=studio",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sanity/block-content-to-react": "^3.0.0",
-    "@sanity/client": "^2.11.0",
-    "@sanity/image-url": "^0.140.22",
-    "btoa": "^1.2.1",
-    "dotenv": "^10.0.0",
-    "framer-motion": "^4.1.17",
-    "hamburger-react": "^2.4.1",
-    "next": "10.2.3",
-    "react": "17.0.2",
-    "react-dom": "17.0.2",
-    "react-masonry-css": "^1.0.16",
-    "react-responsive-carousel": "^3.2.20",
-    "react-spinners": "^0.11.0",
-    "smoothscroll": "^0.4.0",
-    "styled-components": "^5.3.0"
+    "@portabletext/react": "^3.2.4",
+    "@sanity/client": "^7.8.2",
+    "@sanity/image-url": "^1.1.0",
+    "framer-motion": "^12.23.12",
+    "hamburger-react": "^2.5.2",
+    "next": "^16.3.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-responsive-carousel": "^3.2.23",
+    "react-spinners": "^0.17.0",
+    "styled-components": "^6.1.19"
   },
   "devDependencies": {
-    "@types/node": "^15.12.2",
-    "@types/react": "^17.0.11",
-    "@types/styled-components": "^5.1.10",
-    "@typescript-eslint/eslint-plugin": "^5.4.0",
-    "@typescript-eslint/parser": "^5.4.0",
-    "eslint": "^8.3.0",
-    "eslint-plugin-react": "^7.27.1",
-    "typescript": "^4.3.2"
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "eslint": "^9.33.0",
+    "eslint-config-next": "^16.3.1",
+    "typescript": "^5.9.2"
   }
 }

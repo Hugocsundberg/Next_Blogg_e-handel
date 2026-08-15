@@ -1,8 +1,7 @@
-import React from "react";
 import styled from "styled-components";
 import { boxShadowBigElement, margin } from "../styles/globalStyleVariables";
 
-const BackGround = styled.div<{ left?: boolean }>`
+const BackGround = styled.div<{ $left?: boolean }>`
   min-height: 5.4rem;
   background: white;
   box-shadow: ${boxShadowBigElement};
@@ -19,10 +18,10 @@ const BackGround = styled.div<{ left?: boolean }>`
   gap: 0rem;
   transition: 0.7s;
   @media (min-width: 854px) {
-    left: ${(props) => (props.left ? 0 : "50%")};
-    transform: ${(props) => (props.left ? "translate(0)" : "translate(-50%)")};
+    left: ${(props) => (props.$left ? 0 : "50%")};
+    transform: ${(props) => (props.$left ? "translate(0)" : "translate(-50%)")};
     margin-right: 0;
-    margin-left: ${(props) => (props.left ? `${margin}rem` : 0)};
+    margin-left: ${(props) => (props.$left ? `${margin}rem` : 0)};
   }
 `;
 
@@ -40,7 +39,7 @@ const Image = styled.img`
 const P = styled.p`
   position: relative;
   margin: 5px;
-  font-family: "Trirong", serif;
+  font-family: var(--font-trirong), serif;
 `;
 
 export const Message = ({
@@ -53,8 +52,8 @@ export const Message = ({
   message: string;
 }) => {
   return (
-    <BackGround left={left}>
-      <Image src={imageLink} />
+    <BackGround $left={left}>
+      <Image src={imageLink} alt="" />
       <P>{message}</P>
     </BackGround>
   );

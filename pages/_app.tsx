@@ -1,31 +1,36 @@
 import "../styles/globals.css";
-import React from "react";
-import type { AppProps /*, AppContext */ } from "next/app";
-import Head from "next/head";
+import type { AppProps } from "next/app";
+import { Open_Sans, Trirong } from "next/font/google";
+import Script from "next/script";
 
-function MyApp({ Component, pageProps }: AppProps) {
+const openSans = Open_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "600", "700"],
+  variable: "--font-open-sans",
+});
+
+const trirong = Trirong({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "600", "700"],
+  variable: "--font-trirong",
+});
+
+export default function App({ Component, pageProps }: AppProps) {
   return (
-    <>
-      <Head>
-        <script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-PMZJ3N9JGY"
-        />
-
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-PMZJ3N9JGY', { page_path: window.location.pathname });
-            `,
-          }}
-        />
-      </Head>
+    <div className={`${openSans.variable} ${trirong.variable}`}>
+      <Script
+        src="https://www.googletagmanager.com/gtag/js?id=G-PMZJ3N9JGY"
+        strategy="afterInteractive"
+      />
+      <Script id="ga4" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-PMZJ3N9JGY');
+        `}
+      </Script>
       <Component {...pageProps} />
-    </>
+    </div>
   );
 }
-
-export default MyApp;

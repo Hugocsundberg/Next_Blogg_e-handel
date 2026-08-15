@@ -12,6 +12,10 @@
 /.next/
 /out/
 
+# sanity
+studio/dist
+studio/.sanity
+
 # production
 /build
 

@@ -13,26 +13,26 @@ import { optionDivPadding, marginLogo, lineHeightLogo } from "./styleVariables";
 import { getBottomNavHeight } from "./functions";
 
 export const BlurDiv = styled.div<{
-  isExpanded: boolean;
-  optionsHeight: number;
-  componentIsLoaded: boolean;
+  $isExpanded: boolean;
+  $optionsHeight: number;
+  $componentIsLoaded: boolean;
 }>`
   transform: translate(
     0,
-    ${(props) => (props.isExpanded ? props.optionsHeight : 0)}px
+    ${(props) => (props.$isExpanded ? props.$optionsHeight : 0)}px
   );
   background: ${blurColor};
   width: 100%;
   backdrop-filter: blur(${blurPx}px);
   position: fixed;
   z-index: 30;
-  top: -${(props) => props.optionsHeight}px;
+  top: -${(props) => props.$optionsHeight}px;
   box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.25);
-  transition: ${(props) => (props.componentIsLoaded ? "0.6s" : "0s")};
+  transition: ${(props) => (props.$componentIsLoaded ? "0.6s" : "0s")};
   transition-timing-function: ${animationTiming};
 `;
 
-export const UnExpandArea = styled.div<{ isExpanded: boolean }>`
+export const UnExpandArea = styled.div<{ $isExpanded: boolean }>`
   height: 100vh;
   width: 100vw;
   position: fixed;
@@ -41,24 +41,24 @@ export const UnExpandArea = styled.div<{ isExpanded: boolean }>`
   z-index: 20;
   background: rgb(0, 0, 0);
   transition: 0.7s;
-  pointer-events: ${(props) => (props.isExpanded ? "initial" : "none")};
-  opacity: ${(props) => (props.isExpanded ? 0.3 : 0)};
+  pointer-events: ${(props) => (props.$isExpanded ? "initial" : "none")};
+  opacity: ${(props) => (props.$isExpanded ? 0.3 : 0)};
 `;
 
-export const OptionDiv = styled.button<{
-  noBorder?: boolean;
-  isActive?: boolean;
+export const OptionDiv = styled.div<{
+  $noBorder?: boolean;
+  $isActive?: boolean;
 }>`
   margin-bottom: 0;
   margin-top: 0;
   width: 100%;
   border: none;
-  background: ${(props) => (props.isActive ? `${darken}` : "none")};
+  background: ${(props) => (props.$isActive ? `${darken}` : "none")};
   font-size: 1rem;
   border-bottom: #e0e0e0;
   border-bottom-width: ${lineWidth}px;
   border-bottom-style: solid;
-  border: ${(props) => (props.noBorder ? "none" : "")};
+  border: ${(props) => (props.$noBorder ? "none" : "")};
   display: flex;
   cursor: pointer;
   justify-content: start;
@@ -82,7 +82,7 @@ export const ImageDiv = styled.div`
 `;
 
 export const OptionText = styled.p`
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-open-sans), sans-serif;
   margin-left: 0.5rem;
   margin-top: 0;
   margin-bottom: 0;
@@ -104,12 +104,11 @@ export const HamburgerContainer = styled.button`
   appearance: none;
   border: none;
   background: none;
-  --webkit-appearance: none;
   margin-left: -0.9rem;
 `;
 
 export const Logo = styled.p`
-  font-family: "Open Sans", sans-serif;
+  font-family: var(--font-open-sans), sans-serif;
   font-size: 1.5rem;
   cursor: pointer;
   width: fit-content;

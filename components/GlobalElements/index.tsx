@@ -14,26 +14,22 @@ export const FlexCenter = styled.div`
   align-items: center;
 `;
 
-interface Props {
-  height: string;
-}
-
-export const FlexCenterCenter = styled.div<Props>`
+export const FlexCenterCenter = styled.div<{ $height: string }>`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: ${(props: Props): string => props.height};
+  height: ${(props) => props.$height};
 `;
 
-export const Header = styled.h1<{ noLeftMargin?: boolean }>`
+export const Header = styled.h1<{ $noLeftMargin?: boolean }>`
   color: ${darkGray};
   font-weight: bold;
   font-size: 2.3rem;
   display: flex;
   justify-content: start;
   padding: ${(props) =>
-    props.noLeftMargin ? `${margin}rem 0rem` : `${margin}rem ${margin}rem`};
+    props.$noLeftMargin ? `${margin}rem 0rem` : `${margin}rem ${margin}rem`};
   margin: 0;
   align-items: center;
 `;
@@ -50,12 +46,12 @@ export const Paragraph = styled.p`
 `;
 
 export const SmallParagraph = styled.p`
-  font-family: "Trirong", serif;
+  font-family: var(--font-trirong), serif;
   margin-bottom: ${margin}rem;
 `;
 
-export const Spacer = styled.p<{ height: string }>`
-  height: ${(props) => props.height};
+export const Spacer = styled.p<{ $height: string }>`
+  height: ${(props) => props.$height};
   position: relative;
   width: 100%;
   margin: 0;

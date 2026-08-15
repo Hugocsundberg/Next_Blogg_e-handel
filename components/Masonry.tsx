@@ -1,24 +1,18 @@
-import React from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import {
-  breakPoints,
-  PostLight,
-  Product as ProductType,
-} from "../generalTypes";
-import { Dispatch, SetStateAction, ReactNode } from "react";
+import { useState, useEffect, ReactNode } from "react";
+import { BreakPoints } from "../generalTypes";
 import { updateColCount } from "../functions";
 import { margin } from "../styles/globalStyleVariables";
 
-const Cols = styled.div`
+const Cols = styled(motion.div)`
   display: flex;
   gap: ${margin}rem;
   margin-left: ${margin}rem;
   margin-right: ${margin}rem;
 `;
 
-const Col = styled.div`
+const Col = styled(motion.div)`
   width: 100%;
 `;
 
@@ -38,7 +32,7 @@ const item = {
   show: {
     y: 0,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 50,
       mass: 1,
     },
@@ -46,64 +40,39 @@ const item = {
 };
 
 const Masonry = ({
-  cols,
-  setCols,
   children,
-  result,
-  skeleton,
   breakPoints,
 }: {
-  cols: Array<Array<React.ReactNode>>;
-  setCols: Dispatch<SetStateAction<ReactNode[][]>>;
-  children: Array<JSX.Element>;
-  result: Array<PostLight> | Array<ProductType>;
-  skeleton?: Array<Object>;
-  breakPoints: breakPoints;
+  children: Array<ReactNode>;
+  breakPoints: BreakPoints;
 }) => {
-  const [colCount, setColCount] = useState<number | undefined>(undefined);
+  const [colCount, setColCount] = useState(1);
 
-  // Sets colcount based on window width
-  const _updateColCount = () => {
-    updateColCount(setColCount, breakPoints);
-  };
-
-  // Sets colcount based on window width
   useEffect(() => {
-    _updateColCount();
-    window.addEventListener("resize", _updateColCount);
-    return () => {
-      window.removeEventListener("resize", _updateColCount);
+    const onResize = () => {
+      updateColCount(setColCount, breakPoints);
     };
-  }, []);
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+    };
+  }, [breakPoints]);
 
-  // Populate columns whenever new chilfren are added or colcount changes.
-  useEffect(() => {
-    if (colCount) {
-      const _cols: Array<Array<React.ReactNode>> = [];
-      // Add new columns
-      for (let i = 0; i < colCount; i++) {
-        _cols.push([]);
-      }
-      // Fill columns
-      for (let i = 0; i < children.length; i++) {
-        _cols[i % colCount].push(children[i]);
-      }
-      setCols(_cols);
-    }
-  }, [colCount, result]);
+  const cols: Array<Array<ReactNode>> = Array.from(
+    { length: colCount },
+    () => []
+  );
+  children.forEach((child, i) => {
+    cols[i % colCount].push(child);
+  });
 
   return (
-    <Cols as={motion.div}>
+    <Cols>
       {cols.map((col, i) => (
-        <Col
-          key={i}
-          as={motion.div}
-          variants={container}
-          initial="hidden"
-          animate="show"
-        >
-          {col.map((child, i) => (
-            <motion.div variants={item} key={i}>
+        <Col key={i} variants={container} initial="hidden" animate="show">
+          {col.map((child, childIndex) => (
+            <motion.div variants={item} key={childIndex}>
               {child}
             </motion.div>
           ))}

@@ -21,7 +21,8 @@ export const Background = styled.div`
     gap: 1rem;
   }
 `;
-export const ButtonContainer = styled.div<{ doubleMargin?: boolean }>`
+
+export const ButtonContainer = styled.div<{ $doubleMargin?: boolean }>`
   width: fit-content;
   left: 50%;
   transform: translate(-50%, 0);
@@ -29,12 +30,12 @@ export const ButtonContainer = styled.div<{ doubleMargin?: boolean }>`
   bottom: 0;
   max-width: 100%;
   padding: ${(props) =>
-    props.doubleMargin ? `${margin * 2}rem` : `${margin}rem`};
+    props.$doubleMargin ? `${margin * 2}rem` : `${margin}rem`};
 `;
 
 export const Button = styled.button<{
-  bgcolor: string;
-  color: string;
+  $bgcolor: string;
+  $color: string;
   disabled?: boolean;
 }>`
   border-radius: 5px;
@@ -42,12 +43,12 @@ export const Button = styled.button<{
   padding-right: 1rem;
   margin: ${margin / 2}rem;
   border: none;
-  --webkit-appearance: none;
+  appearance: none;
   height: 2.5rem;
   width: fit-content;
   font-weight: bold;
-  background: ${(props) => props.bgcolor};
-  color: ${(props) => props.color};
+  background: ${(props) => props.$bgcolor};
+  color: ${(props) => props.$color};
   cursor: ${(props) => (props.disabled ? "initial" : "pointer")};
 `;
 

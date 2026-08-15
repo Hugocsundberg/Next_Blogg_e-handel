@@ -1,28 +1,23 @@
-import React from "react";
-//@ts-ignore
 import {
   Header,
-  Date,
+  DateText,
   CardBackground,
   Excerpt,
   HorisontalFlexDiv,
 } from "./elements";
-import { useRouter } from "next/router";
-import { handleScroll } from "../../functions";
-import imageUrlBuilder from "@sanity/image-url";
-import client from "../../client";
+import Link from "next/link";
 import styled from "styled-components";
-import { breakPoints } from "../../generalTypes";
+import { BreakPoints } from "../../generalTypes";
 import {
   animationTiming,
   boxShadowBigElement,
 } from "../../styles/globalStyleVariables";
+import { urlFor } from "../../client";
+import { ForwardedRef, useSyncExternalStore } from "react";
 
-const builder = imageUrlBuilder(client);
-
-const Image = styled.img<{ aspectRatio: number }>`
+const Image = styled.img<{ $aspectRatio: number }>`
   width: 100%;
-  aspect-ratio: ${(props) => props.aspectRatio};
+  aspect-ratio: ${(props) => props.$aspectRatio};
   position: relative;
   transition-timing-function: ${animationTiming};
   transition-duration: 1s;
@@ -32,8 +27,32 @@ const Image = styled.img<{ aspectRatio: number }>`
   }
 `;
 
-const urlFor = (source: string) => {
-  return builder.image(source);
+const formatAbsoluteDate = (date: string): string => {
+  const parsed = new Date(date);
+  const day = parsed.getUTCDate();
+  const month = parsed.getUTCMonth() + 1;
+  const year = parsed.getUTCFullYear();
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+
+const formatRelativeDate = (date: string): string => {
+  const parsed = new Date(date);
+  const inHours = (Date.now() - parsed.getTime()) / 1000 / 60 / 60;
+
+  if (inHours <= 1) return "Nyss";
+  if (inHours < 24) {
+    const hours = Math.round(inHours);
+    return `${hours} ${hours === 1 ? "timme" : "timmar"} sedan`;
+  }
+  if (inHours < 24 * 7) {
+    const days = Math.round(inHours / 24);
+    return `${days} ${days === 1 ? "dag" : "dagar"} sedan`;
+  }
+  if (inHours < 24 * 365) {
+    const weeks = Math.round(inHours / 24 / 7);
+    return `${weeks} ${weeks === 1 ? "vecka" : "veckor"} sedan`;
+  }
+  return formatAbsoluteDate(date);
 };
 
 const Post = (
@@ -50,87 +69,49 @@ const Post = (
     title: string;
     excerpt: string;
     imageRef: string;
-    date: Date;
-    breakPoints: breakPoints;
+    date: string;
+    breakPoints: BreakPoints;
     url: string;
     altText?: string;
     aspectRatio: number;
   },
-  forwardedRef: any
+  forwardedRef: ForwardedRef<HTMLDivElement>
 ) => {
-  const router = useRouter();
-  const route = (e: any) => {
-    e.preventDefault;
-    window.removeEventListener("scroll", handleScroll);
-    router.push(url);
-  };
-
-  const formatDate = (date: Date): string => {
-    if (process.browser) {
-      const newDate = new window.Date(date);
-
-      const options: Intl.DateTimeFormatOptions = {
-        year: "numeric",
-        month: "short",
-        day: "2-digit",
-      };
-      const formattedSEDate = newDate.toLocaleDateString("sv-SE", options);
-
-      const then = newDate.getTime();
-      const now = window.Date.now();
-      const dif = now - then;
-      const inHours = dif / 1000 / 60 / 60;
-
-      if (inHours <= 1) {
-        return "Nyss";
-      } else if (inHours < 24) {
-        const hours = Math.round(inHours);
-        return `${hours} ${hours === 1 ? "timme" : "timmar"} sedan`;
-      } else if (inHours < 24 * 7) {
-        const days = Math.round(inHours / 24);
-        return `${days} ${days === 1 ? "dag" : "dagar"} sedan`;
-      } else if (inHours < 24 * 365) {
-        const weeks = Math.round(inHours / 24 / 7);
-        return `${Math.round(inHours / 24 / 7)} ${
-          weeks === 1 ? "vecka" : "veckor"
-        } sedan`;
-      } else {
-        return formattedSEDate;
-      }
-    }
-    return "";
-  };
+  const label = useSyncExternalStore(
+    () => () => {},
+    () => formatRelativeDate(date),
+    () => formatAbsoluteDate(date)
+  );
 
   return (
-    <CardBackground
-      aspectRatio={aspectRatio}
-      ref={forwardedRef}
-      onClick={route}
-    >
-      <HorisontalFlexDiv>
-        <Header>{title}</Header>
-        <Date>{formatDate(date)}</Date>
-      </HorisontalFlexDiv>
-      <picture>
-        <source
-          media={`(min-width:${breakPoints.L}px)`}
-          srcSet={urlFor(imageRef).width(700).url() ?? imageRef}
-        />
-        <source
-          media={`(min-width:${breakPoints.M}px)`}
-          srcSet={urlFor(imageRef).width(560).url() ?? imageRef}
-        />
-        <source
-          media={`(min-width:${breakPoints.S}px)`}
-          srcSet={urlFor(imageRef).width(560).url() ?? imageRef}
-        />
-        <Image
-          aspectRatio={aspectRatio}
-          src={urlFor(imageRef).width(740).url() ?? imageRef}
-        />
-      </picture>
-      <Excerpt>{excerpt}</Excerpt>
-    </CardBackground>
+    <Link href={url} style={{ color: "inherit" }}>
+      <CardBackground $aspectRatio={aspectRatio} ref={forwardedRef}>
+        <HorisontalFlexDiv>
+          <Header>{title}</Header>
+          <DateText>{label}</DateText>
+        </HorisontalFlexDiv>
+        <picture>
+          <source
+            media={`(min-width:${breakPoints.L}px)`}
+            srcSet={urlFor(imageRef).width(700).url() ?? imageRef}
+          />
+          <source
+            media={`(min-width:${breakPoints.M}px)`}
+            srcSet={urlFor(imageRef).width(560).url() ?? imageRef}
+          />
+          <source
+            media={`(min-width:${breakPoints.S}px)`}
+            srcSet={urlFor(imageRef).width(560).url() ?? imageRef}
+          />
+          <Image
+            $aspectRatio={aspectRatio}
+            src={urlFor(imageRef).width(740).url() ?? imageRef}
+            alt={altText || title}
+          />
+        </picture>
+        <Excerpt>{excerpt}</Excerpt>
+      </CardBackground>
+    </Link>
   );
 };
 

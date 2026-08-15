@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
 
-const Background = styled.div<{ right: boolean; fadeOut: boolean }>`
-  opacity: ${(props) => (props.fadeOut ? 0 : 0.3)};
-  pointer-events: ${(props) => (props.fadeOut ? "none" : "all")};
+const Background = styled.div<{ $right: boolean; $fadeOut: boolean }>`
+  opacity: ${(props) => (props.$fadeOut ? 0 : 0.3)};
+  pointer-events: ${(props) => (props.$fadeOut ? "none" : "all")};
   transition: 0.3s;
   background: #ffffffbb;
   border-radius: 50%;
@@ -15,10 +15,10 @@ const Background = styled.div<{ right: boolean; fadeOut: boolean }>`
   position: absolute;
   box-shadow: 0 0 15px -5px #585858d7;
   backdrop-filter: blur(5px);
-  transform: rotate(${(props) => (props.right ? -90 : 90)}deg)
-    translate(${(props) => (props.right ? "-" : "+")}50% 0);
+  transform: rotate(${(props) => (props.$right ? -90 : 90)}deg)
+    translate(${(props) => (props.$right ? "-" : "+")}50% 0);
   z-index: 1000;
-  right: ${(props) => (props.right ? "3rem" : `calc(100% - 4.5rem - 1.3rem)`)};
+  right: ${(props) => (props.$right ? "3rem" : `calc(100% - 4.5rem - 1.3rem)`)};
   bottom: 50%;
   :hover {
     opacity: 1;
@@ -27,21 +27,21 @@ const Background = styled.div<{ right: boolean; fadeOut: boolean }>`
     height: 2.8rem;
     width: 2.8rem;
     right: ${(props) =>
-      props.right ? "3.5rem" : `calc(100% - 5rem - 1.3rem)`};
+      props.$right ? "3.5rem" : `calc(100% - 5rem - 1.3rem)`};
   }
   @media (max-width: 600px) {
     height: 2.4rem;
     width: 2.4rem;
     right: ${(props) =>
-      props.right ? "3rem" : `calc(100% - 4.5rem - 1.3rem)`};
+      props.$right ? "3rem" : `calc(100% - 4.5rem - 1.3rem)`};
   }
   @media (max-width: 500px) {
     right: ${(props) =>
-      props.right ? "2.5rem" : `calc(100% - 3.5rem - 1.3rem)`};
+      props.$right ? "2.5rem" : `calc(100% - 3.5rem - 1.3rem)`};
   }
   @media (max-width: 400px) {
     right: ${(props) =>
-      props.right ? "2rem" : `calc(100% - 2.5rem - 1.3rem)`};
+      props.$right ? "2rem" : `calc(100% - 2.5rem - 1.3rem)`};
     height: 2rem;
     width: 2rem;
   }
@@ -59,7 +59,7 @@ const Img = styled.img`
 
 const Arrow = ({ right, fadeOut }: { right: boolean; fadeOut: boolean }) => {
   return (
-    <Background right={right} fadeOut={fadeOut}>
+    <Background $right={right} $fadeOut={fadeOut}>
       <Img src="/chevronDown.svg" />
     </Background>
   );
