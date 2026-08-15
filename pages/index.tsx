@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { GetStaticProps } from "next";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import client, { urlFor } from "../client";
+import client, { settingsQuery, urlFor } from "../client";
 import PostComponent from "../components/Post/Post";
 import Nav from "../components/Nav";
 import { PostLight, Settings } from "../generalTypes";
@@ -112,9 +112,12 @@ export const getStaticProps: GetStaticProps = async () => {
     `*[_type == "post"] | order(_createdAt desc){${postProjection}}[0...${CURRENT_PRODUCT_INITIAL}]`
   );
 
-  const settings: Settings = await client.fetch(
-    '*[_type == "settings"][0]{"aboutMe": aboutme->{title, slug}, "message": messageBlog, "messageImage": messageImage.asset}'
-  );
+  const settings: Settings =
+    (await client.fetch(
+      settingsQuery(
+        `"aboutMe": aboutme->{title, slug}, "message": messageBlog, "messageImage": messageImage.asset`
+      )
+    )) ?? {};
 
   return {
     props: {

@@ -1,6 +1,6 @@
 import { GetStaticPaths, GetStaticProps } from "next";
 import { PortableText, PortableTextComponents } from "@portabletext/react";
-import client, { urlFor } from "../client";
+import client, { settingsQuery, urlFor } from "../client";
 import { AboutMe, PostFull } from "../generalTypes";
 import { FlexCenterCenter, SmallParagraph } from "../components/GlobalElements";
 import Nav from "../components/Nav";
@@ -140,9 +140,8 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     return { notFound: true };
   }
 
-  const settings: { aboutme?: AboutMe } = await client.fetch(
-    '*[_type == "settings"][0]{aboutme->{title, slug}}'
-  );
+  const settings: { aboutme?: AboutMe } =
+    (await client.fetch(settingsQuery("aboutme->{title, slug}"))) ?? {};
 
   return {
     props: {
@@ -154,9 +153,9 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
 };
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const aboutMeSettings: Array<{ aboutme?: { slug?: { current?: string } } }> =
-    await client.fetch(`*[_type == "settings"]{aboutme->{slug}}`);
-  const aboutMePostSlug = aboutMeSettings[0]?.aboutme?.slug?.current;
+  const aboutMeSettings: { aboutme?: { slug?: { current?: string } } } | null =
+    await client.fetch(settingsQuery("aboutme->{slug}"));
+  const aboutMePostSlug = aboutMeSettings?.aboutme?.slug?.current;
 
   const posts: Array<{ slug: string }> = await client.fetch(
     `*[_type == "post" && slug.current != $aboutMePostSlug]{"slug": slug.current}[0...20]`,

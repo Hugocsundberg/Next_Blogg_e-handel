@@ -1,4 +1,4 @@
-import client, { urlFor } from "../client";
+import client, { settingsQuery, urlFor } from "../client";
 import { Product as ProductType, Settings } from "../generalTypes";
 import Product from "../components/Product";
 import Nav from "../components/Nav";
@@ -125,9 +125,12 @@ const Products = ({ settings }: { settings: Settings }) => {
 };
 
 export const getStaticProps: GetStaticProps = async () => {
-  const settings: Settings = await client.fetch(
-    '*[_type == "settings"][0]{"aboutMe": aboutme->{title, slug}, "message": messageProducts, "messageImage": messageImage.asset}'
-  );
+  const settings: Settings =
+    (await client.fetch(
+      settingsQuery(
+        `"aboutMe": aboutme->{title, slug}, "message": messageProducts, "messageImage": messageImage.asset`
+      )
+    )) ?? {};
 
   return {
     props: {

@@ -1,5 +1,5 @@
 import { GetStaticPaths, GetStaticProps } from "next";
-import client, { urlFor } from "../../client";
+import client, { settingsQuery, urlFor } from "../../client";
 import { AboutMe, Product as ProductType } from "../../generalTypes";
 import Image from "next/image";
 import { Background, FlexCenterCenter } from "../../components/GlobalElements";
@@ -231,9 +231,8 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     return { notFound: true };
   }
 
-  const settings: { aboutme?: AboutMe } = await client.fetch(
-    '*[_type == "settings"][0]{aboutme->{title, slug}}'
-  );
+  const settings: { aboutme?: AboutMe } =
+    (await client.fetch(settingsQuery("aboutme->{title, slug}"))) ?? {};
 
   return {
     props: {

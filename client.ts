@@ -16,4 +16,9 @@ const builder = imageUrlBuilder(client);
 
 export const urlFor = (source: SanityImageSource) => builder.image(source);
 
+export const SETTINGS_ID = "settings";
+
+export const settingsQuery = (projection: string) =>
+  `*[_id == "${SETTINGS_ID}"][0]{${projection}}`;
+
 export default client;
