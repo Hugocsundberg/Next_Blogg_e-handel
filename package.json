@@ -37,5 +37,9 @@
     "eslint": "^9.33.0",
     "eslint-config-next": "^16.3.1",
     "typescript": "^5.9.2"
+  },
+  "overrides": {
+    "node-html-parser": "^9.0.23",
+    "domutils": "^4.1.0"
   }
 }
