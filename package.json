@@ -23,7 +23,7 @@
     "@sanity/image-url": "^1.1.0",
     "framer-motion": "^12.23.12",
     "hamburger-react": "^2.5.2",
-    "next": "^16.3.1",
+    "next": "^16.5.3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-responsive-carousel": "^3.2.23",
@@ -35,11 +35,12 @@
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "eslint": "^9.33.0",
-    "eslint-config-next": "^16.3.1",
+    "eslint-config-next": "^16.5.3",
     "typescript": "^5.9.2"
   },
   "overrides": {
     "node-html-parser": "^9.0.23",
-    "domutils": "^4.1.0"
+    "domutils": "^4.1.0",
+    "adm-zip": "^0.6.1"
   }
 }
